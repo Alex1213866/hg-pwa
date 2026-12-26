@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0B1120">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="圣杯V29">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<title>圣杯 V29 · 私有量化终端</title>
+<style>
+:root {
+  --bg: #070B14;
+  --card: #111827;
+  --border: rgba(248, 201, 87, 0.22);
+  --gold: #F8C957;
+  --gold-soft: rgba(248, 201, 87, 0.14);
+  --txt: #F1F5F9;
+  --muted: #94A3B8;
+  --err: #F87171;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body {
+  margin: 0; padding: 0; min-height: 100vh;
+  background: radial-gradient(circle at 50% 0%, #172036 0%, var(--bg) 62%);
+  color: var(--txt);
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Helvetica Neue", sans-serif;
+  display: flex; align-items: center; justify-content: center;
+  padding: max(20px, env(safe-area-inset-top)) 18px max(24px, env(safe-area-inset-bottom));
+}
+.shell {
+  width: 100%; max-width: 390px;
+  background: rgba(17, 24, 39, 0.92);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 28px 22px 24px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(12px);
+}
+.brand {
+  display: flex; align-items: center; gap: 12px; margin-bottom: 18px;
+}
+.brand img {
+  width: 44px; height: 44px; border-radius: 12px;
+  border: 1px solid rgba(248, 201, 87, 0.35);
+}
+.brand h1 {
+  margin: 0; font-size: 18px; font-weight: 700; letter-spacing: 0.3px; color: var(--gold);
+}
+.brand p {
+  margin: 3px 0 0; font-size: 12px; color: var(--muted);
+}
+.badge-row {
+  display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px;
+}
+.pill {
+  font-size: 11px; padding: 3px 9px; border-radius: 999px;
+  background: var(--gold-soft); color: var(--gold);
+  border: 1px solid rgba(248, 201, 87, 0.3);
+}
+.pill-muted {
+  background: rgba(148, 163, 184, 0.12); color: var(--muted);
+  border-color: rgba(148, 163, 184, 0.22);
+}
+label.field-lbl {
+  display: block; font-size: 12px; color: var(--muted); margin-bottom: 7px;
+}
+.inp-wrap {
+  display: flex; gap: 8px;
+}
+input[type="password"], input[type="text"] {
+  width: 100%; padding: 12px 14px; border-radius: 11px;
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  background: rgba(7, 11, 20, 0.85); color: var(--txt);
+  font-size: 15px; outline: none;
+}
+input:focus {
+  border-color: var(--gold); box-shadow: 0 0 0 3px rgba(248, 201, 87, 0.14);
+}
+.remember {
+  display: flex; align-items: center; gap: 8px; margin: 12px 0 16px;
+  font-size: 12.5px; color: var(--muted); cursor: pointer; user-select: none;
+}
+.remember input { accent-color: var(--gold); width: 15px; height: 15px; }
+.btn-main {
+  width: 100%; padding: 12px 16px; border: 0; border-radius: 11px;
+  background: linear-gradient(135deg, #F8C957 0%, #D99B26 100%);
+  color: #0B1120; font-size: 15px; font-weight: 700; cursor: pointer;
+}
+.btn-main:disabled { opacity: 0.6; cursor: wait; }
+.btn-row {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-top: 14px; font-size: 11.5px; color: var(--muted);
+}
+.link-btn {
+  background: none; border: 0; color: var(--gold); font-size: 12px; cursor: pointer; padding: 4px 2px;
+}
+.status {
+  min-height: 18px; margin-top: 10px; font-size: 12.5px; color: var(--muted); text-align: center;
+}
+.status.err { color: var(--err); }
+.loading-mask {
+  text-align: center; padding: 18px 0 6px; font-size: 13px; color: var(--muted);
+}
+.hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div class="shell">
+  <div class="brand">
+    <img src="icon.svg" alt="圣杯V29">
+    <div>
+      <h1>圣杯 V29 · 量化终端</h1>
+      <p>AES-256-GCM 端到端静态加密</p>
+    </div>
+  </div>
+  <div class="badge-row">
+    <span class="pill">信号日 2026-12-25</span>
+    <span class="pill pill-muted">PBKDF2-SHA256</span>
+    <span class="pill pill-muted">零后端直连</span>
+  </div>
+
+  <div id="auto-loading" class="loading-mask">正在校验本地口令并解密终端...</div>
+
+  <form id="unlock-form" class="hidden" autocomplete="off">
+    <label class="field-lbl" for="pass-input">访问口令（仅存当前设备浏览器，绝不上传）</label>
+    <div class="inp-wrap">
+      <input id="pass-input" type="password" placeholder="请输入解锁口令" autocomplete="current-password" required>
+    </div>
+    <label class="remember">
+      <input id="remember-chk" type="checkbox" checked>
+      <span>记住本机口令（下次点桌面图标自动秒开）</span>
+    </label>
+    <button id="unlock-btn" class="btn-main" type="submit">解锁进入圣杯终端</button>
+    <div id="status-msg" class="status"></div>
+    <div class="btn-row">
+      <span>零缓存直连模式</span>
+      <button type="button" class="link-btn" id="hard-refresh-btn">↻ 强制刷新密文</button>
+    </div>
+  </form>
+</div>
+
+<script>
+(function () {
+  var KEY_PASS = "hg_pwa_pass_v1";
+  var autoEl = document.getElementById("auto-loading");
+  var formEl = document.getElementById("unlock-form");
+  var passEl = document.getElementById("pass-input");
+  var remEl = document.getElementById("remember-chk");
+  var btnEl = document.getElementById("unlock-btn");
+  var msgEl = document.getElementById("status-msg");
+  var refBtn = document.getElementById("hard-refresh-btn");
+  var encCache = null;
+
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("./sw.js", { scope: "./" }).catch(function () {});
+  }
+
+  function setMsg(text, isErr) {
+    msgEl.textContent = text || "";
+    msgEl.className = isErr ? "status err" : "status";
+  }
+
+  function b64ToBytes(b64) {
+    var bin = atob(b64);
+    var out = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+
+  async function loadEncryptedPayload() {
+    if (encCache) return encCache;
+    var resp = await fetch("./payload.enc.json?_ts=" + Date.now(), { cache: "no-store" });
+    if (!resp.ok) throw new Error("密文载荷拉取失败 (HTTP " + resp.status + ")");
+    encCache = await resp.json();
+    return encCache;
+  }
+
+  async function decryptHtml(passphrase) {
+    if (!window.crypto || !window.crypto.subtle) {
+      throw new Error("当前浏览器不支持 Web Crypto API，请使用 HTTPS 打开");
+    }
+    var enc = await loadEncryptedPayload();
+    var encUtf8 = new TextEncoder();
+    var keyMat = await window.crypto.subtle.importKey(
+      "raw",
+      encUtf8.encode(passphrase),
+      { name: "PBKDF2" },
+      false,
+      ["deriveKey"]
+    );
+    var aesKey = await window.crypto.subtle.deriveKey(
+      {
+        name: "PBKDF2",
+        salt: b64ToBytes(enc.salt),
+        iterations: Number(enc.iter || 200000),
+        hash: "SHA-256"
+      },
+      keyMat,
+      { name: "AES-GCM", length: 256 },
+      false,
+      ["decrypt"]
+    );
+    var plainBuf = await window.crypto.subtle.decrypt(
+      { name: "AES-GCM", iv: b64ToBytes(enc.iv) },
+      aesKey,
+      b64ToBytes(enc.ct)
+    );
+    return new TextDecoder().decode(plainBuf);
+  }
+
+  function mountApp(htmlText) {
+    document.open();
+    document.write(htmlText);
+    document.close();
+  }
+
+  function showForm(errText) {
+    autoEl.classList.add("hidden");
+    formEl.classList.remove("hidden");
+    if (errText) setMsg(errText, true);
+    try { passEl.focus(); } catch (e) {}
+  }
+
+  if (refBtn) {
+    refBtn.addEventListener("click", function () {
+      window.location.replace(window.location.pathname + "?_ts=" + Date.now());
+    });
+  }
+
+  formEl.addEventListener("submit", async function (ev) {
+    ev.preventDefault();
+    var p = (passEl.value || "").trim();
+    if (!p) { setMsg("请输入解锁口令", true); return; }
+    btnEl.disabled = true;
+    setMsg("正在解密...", false);
+    try {
+      var htmlText = await decryptHtml(p);
+      try {
+        if (remEl && remEl.checked) localStorage.setItem(KEY_PASS, p);
+        else localStorage.removeItem(KEY_PASS);
+      } catch (e) {}
+      mountApp(htmlText);
+    } catch (err) {
+      btnEl.disabled = false;
+      setMsg("口令不正确或密文校验失败，请重试", true);
+      passEl.select();
+    }
+  });
+
+  (async function init() {
+    var saved = "";
+    try { saved = (localStorage.getItem(KEY_PASS) || "").trim(); } catch (e) {}
+    if (!saved) {
+      showForm("");
+      return;
+    }
+    try {
+      var htmlText = await decryptHtml(saved);
+      mountApp(htmlText);
+    } catch (err) {
+      try { localStorage.removeItem(KEY_PASS); } catch (e) {}
+      showForm("本地缓存口令已更新或失效，请重新输入新口令");
+    }
+  })();
+})();
+</script>
+</body>
+</html>

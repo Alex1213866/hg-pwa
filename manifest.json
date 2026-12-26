@@ -1,0 +1,31 @@
+{
+  "name": "圣杯策略 · 每日信号驾驶舱",
+  "short_name": "圣杯信号",
+  "description": "圣杯纯 ETF 策略每日信号、本机私密实仓换算与宏观只读参考驾驶舱",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0B081B",
+  "theme_color": "#0B081B",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "./apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

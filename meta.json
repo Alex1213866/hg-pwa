@@ -1,0 +1,12 @@
+{
+  "app": "HolyGrail V29",
+  "config_version": "V29",
+  "signal_date": "2026-12-25",
+  "built_at": "2026-12-26 11:14:07+08:00",
+  "encrypted": true,
+  "alg": "AES-256-GCM",
+  "kdf": "PBKDF2-SHA256",
+  "iter": 200000,
+  "payload_sha256": "b7cafdb98d6d0455749d2762e9f85494e6f942f082840123478d1dfbf1fdddd0",
+  "payload_bytes": 335250
+}
